@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>পেমেন্ট - Bangla Skill Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* পেমেন্ট পেজের অতিরিক্ত স্টাইল */
+        .payment-container {
+            max-width: 800px;
+            margin: 100px auto 50px;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .payment-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .payment-header h1 {
+            color: #2E86C1;
+            margin-bottom: 10px;
+        }
+
+        .payment-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .payment-steps::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 10%;
+            right: 10%;
+            height: 3px;
+            background: #eee;
+            z-index: 1;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .step-number {
+            width: 35px;
+            height: 35px;
+            background: #eee;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+        }
+
+        .step.active .step-number {
+            background: #2E86C1;
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background: #27AE60;
+            color: white;
+        }
+
+        .step p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .payment-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .payment-methods {
+            grid-column: span 2;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .payment-option:hover {
+            border-color: #2E86C1;
+        }
+
+        .payment-option.selected {
+            border-color: #2E86C1;
+            background: #F0F8FF;
+        }
+
+        .payment-option input {
+            margin-right: 15px;
+        }
+
+        .payment-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+            color: #2E86C1;
+        }
+
+        .payment-details {
+            display: none;
+        }
+
+        .payment-details.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+
+        .payment-summary {
+            background: #F8F9FA;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-item.total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2E86C1;
+            border-bottom: none;
+        }
+
+        .payment-buttons {
+            grid-column: span 2;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 2px solid #2E86C1;
+            color: #2E86C1;
+        }
+
+        .btn-outline:hover {
+            background: #2E86C1;
+            color: white;
+        }
+
+        /* মডাল স্টাইল */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: #27AE60;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- নেভিগেশন বার (পেমেন্ট পেজের জন্য) -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="logo-text">Bangla<span>Skill</span>Hub</div>
+            </a>
+            
+            <div class="auth-buttons">
+                <a href="dashboard.html" class="btn btn-secondary">ড্যাশবোর্ড</a>
+                <a href="index.html" class="btn btn-primary">হোম</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- পেমেন্ট কন্টেন্ট -->
+    <div class="container payment-container">
+        <div class="payment-header">
+            <h1>কোর্স পেমেন্ট সম্পন্ন করুন</h1>
+            <p>জাভাস্ক্রিপ্ট মাস্টারি কোর্স - ৳১,৯৯৯</p>
+        </div>
+
+        <!-- পেমেন্ট স্টেপস -->
+        <div class="payment-steps">
+            <div class="step active">
+                <div class="step-number">১</div>
+                <p>পেমেন্ট মাধ্যম</p>
+            </div>
+            <div class="step">
+                <div class="step-number">২</div>
+                <p>বিলিং তথ্য</p>
+            </div>
+            <div class="step">
+                <div class="step-number">৩</div>
+                <p>কনফার্মেশন</p>
+            </div>
+        </div>
+
+        <!-- পেমেন্ট ফর্ম -->
+        <form id="paymentForm" class="payment-form">
+            <!-- পেমেন্ট মেথড -->
+            <div class="payment-methods">
+                <h3>পেমেন্ট মাধ্যম নির্বাচন করুন</h3>
+                
+                <div class="payment-option" data-method="bkash">
+                    <input type="radio" name="paymentMethod" id="bkash" value="bkash" checked>
+                    <div class="payment-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <div>
+                        <label for="bkash" style="font-weight: 600; cursor: pointer;">bKash</label>
+                        <p style="margin-top: 5px; font-size: 0.9rem; color: #666;">অনলাইন পেমেন্ট</p>
+                    </div>
+                </div>
+
+                <div class="payment-option" data-method="nagad">
+                    <input type="radio" name="paymentMethod" id="nagad" value="nagad">
+                    <div class="payment-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div>
+                        <label for="nagad" style="font-weight: 600; cursor: pointer;">Nagad</label>
+                        <p style="margin-top: 5px; font-size: 0.9rem; color: #666;">অনলাইন পেমেন্ট</p>
+                    </div>
+                </div>
+
+                <div class="payment-option" data-method="card">
+                    <input type="radio" name="paymentMethod" id="card" value="card">
+                    <div class="payment-icon">
+                        <i class="far fa-credit-card"></i>
+                    </div>
+                    <div>
+                        <label for="card" style="font-weight: 600; cursor: pointer;">ক্রেডিট/ডেবিট কার্ড</label>
+                        <p style="margin-top: 5px; font-size: 0.9rem; color: #666;">ভিসা/মাস্টারকার্ড</p>
+                    </div>
+                </div>
+
+                <div class="payment-option" data-method="bank">
+                    <input type="radio" name="paymentMethod" id="bank" value="bank">
+                    <div class="payment-icon">
+                        <i class="fas fa-university"></i>
+                    </div>
+                    <div>
+                        <label for="bank" style="font-weight: 600; cursor: pointer;">ব্যাংক ট্রান্সফার</label>
+                        <p style="margin-top: 5px; font-size: 0.9rem; color: #666;">ডাইরেক্ট ব্যাংকিং</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- bKash পেমেন্ট ডিটেইল -->
+            <div id="bkashDetails" class="payment-details active">
+                <h3>bKash পেমেন্ট নির্দেশনা</h3>
+                <div class="form-group">
+                    <label>bKash নাম্বার: <strong>০১৭XX-XXXXXX</strong></label>
+                </div>
+                <div class="form-group">
+                    <label>পেমেন্ট রেফারেন্স: <strong id="bkashRef">BSH2024</strong></label>
+                </div>
+                <div class="form-group">
+                    <label for="bkashNumber">আপনার bKash নাম্বার</label>
+                    <input type="text" id="bkashNumber" placeholder="০১৭XXXXXXXX" required>
+                </div>
+                <div class="form-group">
+                    <label for="bkashTrxID">bKash ট্রানজেকশন আইডি (TrxID)</label>
+                    <input type="text" id="bkashTrxID" placeholder="TRX123456789" required>
+                </div>
+                <p style="color: #666; font-size: 0.9rem; margin-top: 20px;">
+                    <i class="fas fa-info-circle"></i> ১. bKash মোবাইল মেনুতে যান<br>
+                    ২. Payment অপশন সিলেক্ট করুন<br>
+                    ৩. Merchant নাম্বারে পেমেন্ট করুন<br>
+                    ৪. রেফারেন্স হিসেবে <strong>BSH2024</strong> ব্যবহার করুন
+                </p>
+            </div>
+
+            <!-- নগদ পেমেন্ট ডিটেইল -->
+            <div id="nagadDetails" class="payment-details">
+                <h3>Nagad পেমেন্ট নির্দেশনা</h3>
+                <div class="form-group">
+                    <label>Nagad নাম্বার: <strong>০১৭XX-XXXXXX</strong></label>
+                </div>
+                <div class="form-group">
+                    <label for="nagadNumber">আপনার Nagad নাম্বার</label>
+                    <input type="text" id="nagadNumber" placeholder="০১৭XXXXXXXX">
+                </div>
+                <div class="form-group">
+                    <label for="nagadTrxID">Nagad ট্রানজেকশন আইডি</label>
+                    <input type="text" id="nagadTrxID" placeholder="NID123456789">
+                </div>
+            </div>
+
+            <!-- কার্ড পেমেন্ট ডিটেইল -->
+            <div id="cardDetails" class="payment-details">
+                <h3>কার্ড তথ্য</h3>
+                <div class="form-group">
+                    <label for="cardNumber">কার্ড নম্বর</label>
+                    <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="expiryDate">মেয়াদ শেষ</label>
+                        <input type="text" id="expiryDate" placeholder="MM/YY">
+                    </div>
+                    <div class="form-group">
+                        <label for="cvv">CVV</label>
+                        <input type="text" id="cvv" placeholder="123">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="cardName">কার্ডধারীর নাম</label>
+                    <input type="text" id="cardName" placeholder="John Doe">
+                </div>
+            </div>
+
+            <!-- ব্যাংক ট্রান্সফার ডিটেইল -->
+            <div id="bankDetails" class="payment-details">
+                <h3>ব্যাংক তথ্য</h3>
+                <div class="form-group">
+                    <label>ব্যাংক নাম: <strong>ডাচ-বাংলা ব্যাংক</strong></label>
+                </div>
+                <div class="form-group">
+                    <label>অ্যাকাউন্ট নাম: <strong>Bangla Skill Hub Ltd.</strong></label>
+                </div>
+                <div class="form-group">
+                    <label>অ্যাকাউন্ট নম্বর: <strong>123.456.7890</strong></label>
+                </div>
+                <div class="form-group">
+                    <label>রাউটিং নম্বর: <strong>123456789</strong></label>
+                </div>
+                <div class="form-group">
+                    <label for="bankTrxID">ব্যাংক ট্রানজেকশন আইডি</label>
+                    <input type="text" id="bankTrxID" placeholder="ব্রাঞ্চ কোড + ট্রানজেকশন নম্বর">
+                </div>
+            </div>
+
+            <!-- পেমেন্ট সামারি -->
+            <div class="payment-summary">
+                <h3>পেমেন্ট সারাংশ</h3>
+                <div class="summary-item">
+                    <span>কোর্স ফি:</span>
+                    <span>৳ ৩,৯৯৯</span>
+                </div>
+                <div class="summary-item">
+                    <span>ডিসকাউন্ট:</span>
+                    <span>-৳ ২,০০০</span>
+                </div>
+                <div class="summary-item">
+                    <span>ভ্যাট (১৫%):</span>
+                    <span>৳ ৩০০</span>
+                </div>
+                <div class="summary-item total">
+                    <span>মোট পরিশোধ:</span>
+                    <span>৳ ২,২৯৯</span>
+                </div>
+            </div>
+
+            <!-- বাটন গ্রুপ -->
+            <div class="payment-buttons">
+                <button type="button" class="btn btn-outline" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i> পিছনে
+                </button>
+                <button type="button" class="btn btn-primary" onclick="processPayment()">
+                    পেমেন্ট সম্পন্ন করুন <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- সাকসেস মডাল -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>পেমেন্ট সফল!</h2>
+            <p>আপনার পেমেন্ট সফলভাবে সম্পন্ন হয়েছে। ধন্যবাদ!</p>
+            <p style="margin: 15px 0; font-weight: bold;" id="orderId"></p>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="goToDashboard()">
+                    ড্যাশবোর্ডে যান
+                </button>
+                <button class="btn btn-outline" onclick="printReceipt()">
+                    রিসিট প্রিন্ট করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // পেমেন্ট মেথড পরিবর্তন
+        document.querySelectorAll('.payment-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // সবগুলো অপশন থেকে সিলেক্ট ক্লাস সরানো
+                document.querySelectorAll('.payment-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // বর্তমান অপশন সিলেক্ট করা
+                this.classList.add('selected');
+                
+                // রেডিও বাটন চেক করা
+                const radioBtn = this.querySelector('input');
+                radioBtn.checked = true;
+                
+                // সংশ্লিষ্ট পেমেন্ট ডিটেইল দেখানো
+                const method = this.dataset.method;
+                showPaymentDetails(method);
+            });
+        });
+
+        // পেমেন্ট ডিটেইল দেখানো
+        function showPaymentDetails(method) {
+            // সব ডিটেইল লুকানো
+            document.querySelectorAll('.payment-details').forEach(detail => {
+                detail.classList.remove('active');
+            });
+            
+            // নির্বাচিত মেথডের ডিটেইল দেখানো
+            document.getElementById(`${method}Details`).classList.add('active');
+        }
+
+        // পেমেন্ট প্রসেস
+        function processPayment() {
+            const method = document.querySelector('input[name="paymentMethod"]:checked').value;
+            let isValid = true;
+            
+            // ফর্ম ভ্যালিডেশন
+            if (method === 'bkash') {
+                const bkashNumber = document.getElementById('bkashNumber').value;
+                const bkashTrxID = document.getElementById('bkashTrxID').value;
+                
+                if (!bkashNumber || !bkashTrxID) {
+                    alert('দয়া করে bKash নাম্বার এবং TrxID দিন');
+                    isValid = false;
+                }
+            } else if (method === 'nagad') {
+                const nagadNumber = document.getElementById('nagadNumber').value;
+                const nagadTrxID = document.getElementById('nagadTrxID').value;
+                
+                if (!nagadNumber || !nagadTrxID) {
+                    alert('দয়া করে Nagad নাম্বার এবং Tr্রানজেকশন আইডি দিন');
+                    isValid = false;
+                }
+            } else if (method === 'card') {
+                const cardNumber = document.getElementById('cardNumber').value;
+                const expiryDate = document.getElementById('expiryDate').value;
+                const cvv = document.getElementById('cvv').value;
+                const cardName = document.getElementById('cardName').value;
+                
+                if (!cardNumber || !expiryDate || !cvv || !cardName) {
+                    alert('দয়া করে সব কার্ড তথ্য দিন');
+                    isValid = false;
+                }
+            } else if (method === 'bank') {
+                const bankTrxID = document.getElementById('bankTrxID').value;
+                
+                if (!bankTrxID) {
+                    alert('দয়া করে ব্যাংক ট্রানজেকশন আইডি দিন');
+                    isValid = false;
+                }
+            }
+            
+            if (isValid) {
+                // সিমুলেটেড পেমেন্ট প্রসেসিং
+                document.querySelectorAll('.step')[1].classList.add('completed');
+                document.querySelectorAll('.step')[2].classList.add('active');
+                
+                // অর্ডার আইডি জেনারেট
+                const orderId = 'ORD' + Date.now().toString().slice(-8);
+                document.getElementById('orderId').textContent = `অর্ডার আইডি: ${orderId}`;
+                
+                // লোকালস্টোরেজে সেভ করা
+                const paymentData = {
+                    orderId: orderId,
+                    method: method,
+                    amount: 2299,
+                    date: new Date().toLocaleDateString('bn-BD'),
+                    course: 'জাভাস্ক্রিপ্ট মাস্টারি কোর্স'
+                };
+                
+                localStorage.setItem('lastPayment', JSON.stringify(paymentData));
+                
+                // ২ সেকেন্ড পর সাকসেস মডাল দেখানো
+                setTimeout(() => {
+                    document.getElementById('successModal').classList.add('active');
+                }, 2000);
+            }
+        }
+
+        // ড্যাশবোর্ডে যাওয়া
+        function goToDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+
+        // রিসিট প্রিন্ট
+        function printReceipt() {
+            const paymentData = JSON.parse(localStorage.getItem('lastPayment') || '{}');
+            
+            const receiptContent = `
+                <html>
+                <head><title>রিসিট</title></head>
+                <body style="font-family: Arial, sans-serif; padding: 20px;">
+                    <h2>Bangla Skill Hub - পেমেন্ট রিসিট</h2>
+                    <hr>
+                    <p><strong>অর্ডার আইডি:</strong> ${paymentData.orderId || 'N/A'}</p>
+                    <p><strong>কোর্স:</strong> ${paymentData.course || 'N/A'}</p>
+                    <p><strong>পেমেন্ট মাধ্যম:</strong> ${paymentData.method || 'N/A'}</p>
+                    <p><strong>পরিমাণ:</strong> ৳${paymentData.amount || '0'}</p>
+                    <p><strong>তারিখ:</strong> ${paymentData.date || 'N/A'}</p>
+                    <hr>
+                    <p>ধন্যবাদ! - Bangla Skill Hub</p>
+                </body>
+                </html>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(receiptContent);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // পেছনে যাওয়া
+        function goBack() {
+            if (confirm('আপনি কি পেমেন্ট বাতিল করতে চান?')) {
+                window.history.back();
+            }
+        }
+
+        // পেজ লোডে রেফারেন্স নম্বর জেনারেট
+        window.onload = function() {
+            const ref = 'BSH' + Date.now().toString().slice(-6);
+            document.getElementById('bkashRef').textContent = ref;
+        };
+    </script>
+</body>
+</html>
